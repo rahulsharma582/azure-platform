@@ -7,6 +7,14 @@ resource_groups = {
       ManagedBy   = "Terraform"
     }
   }
+     rg_dev1 = {
+    name     = "rg-dev-eastus-001"
+    location = "East US"
+    tags = {
+      Environment = "Dev"
+      ManagedBy   = "Terraform"
+    }
+  }
 }
 
 vnets = {
