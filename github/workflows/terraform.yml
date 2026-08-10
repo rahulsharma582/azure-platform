@@ -1,0 +1,55 @@
+# File: .github/workflows/terraform.yml
+# Ye pipeline tab chalegi jab aap 'main' branch par code push ya PR karenge
+
+name: Terraform CI
+
+on:
+  push:
+    branches: [ "main" ]      # jab bhi 'main' branch pe push ho
+  pull_request:
+    branches: [ "main" ]      # jab bhi 'main' branch me PR aaye
+
+jobs:
+  terraform:
+    name: "Terraform Check"
+    runs-on: ubuntu-latest      # ye job Ubuntu machine (GitHub ka server) pe chalegi
+
+    # Terraform files jis folder me hain wahan jaana zaroori hai
+    defaults:
+      run:
+        working-directory: ./azure-platform/Enviornment
+
+          # 🔑 Azure login credentials - secrets se aa rahe hain
+    env:
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+
+
+    steps:
+      # Step 1: Repository ka code checkout karo (download karo)
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Terraform CLI install karo
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.0
+
+      # Step 3: Terraform init - providers/modules download karta hai
+      - name: Terraform Init
+        run: terraform init
+
+      # Step 4: Code format check - style sahi hai ya nahi
+      - name: Terraform Format Check
+        run: terraform fmt 
+
+      # Step 5: Syntax aur logic valid hai ya nahi, check karo
+      - name: Terraform Validate
+        run: terraform validate
+
+      # Step 6: Plan banao - dikhata hai ki kya changes honge
+      - name: Terraform Plan
+        run: terraform plan
