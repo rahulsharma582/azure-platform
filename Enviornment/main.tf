@@ -25,6 +25,17 @@ module "nsgs" {
   nsgs = var.nsgs
 }
 
+# Associate an NSG to each subnet that declares nsg_key.
+resource "azurerm_subnet_network_security_group_association" "subnet_nsg" {
+  for_each = {
+    for key, subnet in var.subnets : key => subnet
+    if subnet.nsg_key != null
+  }
+
+  subnet_id                 = module.subnets.subnets[each.key].id
+  network_security_group_id = module.nsgs.nsgs[each.value.nsg_key].id
+}
+
 module "virtual_machines" {
   source     = "../Module/azurerm_virtual_machine"
   depends_on = [module.subnets, module.nsgs]
@@ -41,7 +52,6 @@ module "virtual_machines" {
       admin_password                  = vm.admin_password
       disable_password_authentication = vm.disable_password_authentication
       ssh_public_key                  = vm.ssh_public_key
-      create_public_ip                = vm.create_public_ip
       os_disk_storage_account_type    = vm.os_disk_storage_account_type
       os_disk_caching                 = vm.os_disk_caching
       os_disk_size_gb                 = vm.os_disk_size_gb
