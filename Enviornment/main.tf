@@ -1,32 +1,32 @@
 module "resource_groups" {
-  source = "../modules/azurerm_resource_group"
+  source = "../Module/azurerm_resource_group"
 
   resource_groups = var.resource_groups
 }
 
 module "vnets" {
-  source     = "../modules/azurerm_virtual_network"
+  source     = "../Module/azurerm_virtual_network"
   depends_on = [module.resource_groups]
 
   vnets = var.vnets
 }
 
 module "subnets" {
-  source     = "../modules/azurerm_subnet"
+  source     = "../Module/azurerm_subnet"
   depends_on = [module.vnets]
 
   subnets = var.subnets
 }
 
 module "nsgs" {
-  source     = "../modules/azurerm_network_security_group"
+  source     = "../Module/azurerm_network_security_group"
   depends_on = [module.resource_groups]
 
   nsgs = var.nsgs
 }
 
 module "virtual_machines" {
-  source     = "../modules/azurerm_virtual_machine"
+  source     = "../Module/azurerm_virtual_machine"
   depends_on = [module.subnets, module.nsgs]
 
   virtual_machines = {
