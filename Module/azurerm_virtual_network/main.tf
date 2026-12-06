@@ -1,3 +1,4 @@
+#checkov:skip=CKV_AZURE_183:This lab intentionally uses Azure-provided DNS (168.63.129.16); add Azure DNS Private Resolver for hybrid/custom DNS requirements.
 resource "azurerm_virtual_network" "vnet" {
   for_each = var.vnets
 
