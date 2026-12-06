@@ -1,5 +1,5 @@
 variable "virtual_machines" {
-  description = "Map of Virtual Machine configurations"
+  description = "Map of private Linux Virtual Machine configurations"
   type = map(object({
     name                            = string
     location                        = string
@@ -8,10 +8,8 @@ variable "virtual_machines" {
     size                            = optional(string, "Standard_B1s")
     admin_username                  = optional(string, "azureuser")
     admin_password                  = optional(string)
-    disable_password_authentication = optional(bool, false)
+    disable_password_authentication = optional(bool, true)
     ssh_public_key                  = optional(string)
-    create_public_ip                = optional(bool, true)
-    associate_nsg                   = optional(bool, false)
     network_security_group_id       = optional(string)
     os_disk_storage_account_type    = optional(string, "Standard_LRS")
     os_disk_caching                 = optional(string, "ReadWrite")
@@ -22,4 +20,14 @@ variable "virtual_machines" {
     image_version                   = optional(string, "latest")
     tags                            = optional(map(string), {})
   }))
+
+  validation {
+    condition = alltrue([
+      for vm in values(var.virtual_machines) :
+      vm.disable_password_authentication
+      ? (vm.ssh_public_key != null && trimspace(vm.ssh_public_key) != "")
+      : (vm.admin_password != null && vm.admin_password != "")
+    ])
+    error_message = "Provide an SSH public key when password authentication is disabled, or an admin password when it is enabled."
+  }
 }
