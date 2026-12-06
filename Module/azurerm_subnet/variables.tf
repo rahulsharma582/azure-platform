@@ -5,6 +5,7 @@ variable "subnets" {
     resource_group_name  = string
     virtual_network_name = string
     address_prefixes     = list(string)
-    service_endpoints    = optional(list(string))
+    service_endpoints    = optional(list(string), [])
+    nsg_key              = optional(string)
   }))
 }
