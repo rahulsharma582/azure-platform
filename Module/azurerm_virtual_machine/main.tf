@@ -1,17 +1,3 @@
-resource "azurerm_public_ip" "pip" {
-  for_each = {
-    for k, v in var.virtual_machines : k => v
-    if lookup(v, "create_public_ip", true)
-  }
-
-  name                = "${each.value.name}-pip"
-  location            = each.value.location
-  resource_group_name = each.value.resource_group_name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = lookup(each.value, "tags", {})
-}
-
 resource "azurerm_network_interface" "nic" {
   for_each = var.virtual_machines
 
@@ -24,7 +10,6 @@ resource "azurerm_network_interface" "nic" {
     name                          = "internal"
     subnet_id                     = each.value.subnet_id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = lookup(each.value, "create_public_ip", true) ? azurerm_public_ip.pip[each.key].id : null
   }
 }
 
@@ -47,7 +32,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   size                            = lookup(each.value, "size", "Standard_B1s")
   admin_username                  = lookup(each.value, "admin_username", "azureuser")
   admin_password                  = lookup(each.value, "admin_password", null)
-  disable_password_authentication = lookup(each.value, "disable_password_authentication", false)
+  disable_password_authentication = lookup(each.value, "disable_password_authentication", true)
 
   network_interface_ids = [
     azurerm_network_interface.nic[each.key].id
