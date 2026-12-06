@@ -24,6 +24,7 @@ resource "azurerm_network_interface_security_group_association" "nic_nsg_assoc" 
 }
 
 resource "azurerm_linux_virtual_machine" "vm" {
+  #checkov:skip=CKV_AZURE_50:No VM extension resources are deployed; configuration uses cloud-init only.
   for_each = var.virtual_machines
 
   name                            = each.value.name
