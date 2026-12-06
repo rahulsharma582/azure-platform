@@ -15,6 +15,7 @@ vnets = {
     location            = "East US"
     resource_group_name = "rg-dev-eastus-001"
     address_space       = ["10.0.0.0/16"]
+    dns_servers         = ["168.63.129.16"]
   }
 }
 
@@ -24,6 +25,7 @@ subnets = {
     resource_group_name  = "rg-dev-eastus-001"
     virtual_network_name = "vnet-dev-eastus-001"
     address_prefixes     = ["10.0.1.0/24"]
+    nsg_key              = "nsg_web"
   }
 }
 
@@ -34,12 +36,14 @@ nsgs = {
     resource_group_name = "rg-dev-eastus-001"
     rules = [
       {
-        name                   = "AllowSSH"
-        priority               = 100
-        direction              = "Inbound"
-        access                 = "Allow"
-        protocol               = "Tcp"
-        destination_port_range = "22"
+        name                       = "AllowSSHFromVNet"
+        priority                   = 100
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_address_prefix      = "VirtualNetwork"
+        destination_address_prefix = "VirtualNetwork"
+        destination_port_range     = "22"
       }
     ]
   }
@@ -47,14 +51,14 @@ nsgs = {
 
 virtual_machines = {
   vm_dev_01 = {
-    name                 = "vm-dev-web-01"
-    location             = "East US"
-    resource_group_name  = "rg-dev-eastus-001"
-    subnet_key           = "subnet_web"
-    nsg_key              = "nsg_web"
-    size                 = "Standard_B1s"
-    admin_username       = "azureuser"
-    ssh_public_key       = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC..."
-    create_public_ip     = true
+    name                            = "vm-dev-web-01"
+    location                        = "East US"
+    resource_group_name             = "rg-dev-eastus-001"
+    subnet_key                      = "subnet_web"
+    nsg_key                         = "nsg_web"
+    size                            = "Standard_B1s"
+    admin_username                  = "azureuser"
+    disable_password_authentication = true
+    ssh_public_key                  = "REPLACE_WITH_YOUR_OPENSSH_PUBLIC_KEY"
   }
 }
