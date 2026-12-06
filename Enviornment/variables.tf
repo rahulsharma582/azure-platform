@@ -15,20 +15,21 @@ variable "vnets" {
     location            = string
     resource_group_name = string
     address_space       = list(string)
-    dns_servers         = optional(list(string))
+    dns_servers         = optional(list(string), ["168.63.129.16"])
     tags                = optional(map(string), {})
   }))
   default = {}
 }
 
 variable "subnets" {
-  description = "Map of Subnets to deploy"
+  description = "Map of Subnets to deploy and optionally associate with an NSG"
   type = map(object({
     name                 = string
     resource_group_name  = string
     virtual_network_name = string
     address_prefixes     = list(string)
-    service_endpoints    = optional(list(string))
+    service_endpoints    = optional(list(string), [])
+    nsg_key              = optional(string)
   }))
   default = {}
 }
@@ -49,15 +50,15 @@ variable "nsgs" {
       source_port_range          = optional(string, "*")
       destination_port_range     = optional(string)
       destination_port_ranges    = optional(list(string))
-      source_address_prefix      = optional(string, "*")
-      destination_address_prefix = optional(string, "*")
+      source_address_prefix      = optional(string, "VirtualNetwork")
+      destination_address_prefix = optional(string, "VirtualNetwork")
     })), [])
   }))
   default = {}
 }
 
 variable "virtual_machines" {
-  description = "Map of Virtual Machines to deploy"
+  description = "Map of private Linux Virtual Machines to deploy"
   type = map(object({
     name                            = string
     location                        = string
@@ -67,9 +68,8 @@ variable "virtual_machines" {
     size                            = optional(string, "Standard_B1s")
     admin_username                  = optional(string, "azureuser")
     admin_password                  = optional(string)
-    disable_password_authentication = optional(bool, false)
+    disable_password_authentication = optional(bool, true)
     ssh_public_key                  = optional(string)
-    create_public_ip                = optional(bool, true)
     os_disk_storage_account_type    = optional(string, "Standard_LRS")
     os_disk_caching                 = optional(string, "ReadWrite")
     os_disk_size_gb                 = optional(number, 30)
@@ -80,4 +80,14 @@ variable "virtual_machines" {
     tags                            = optional(map(string), {})
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for vm in values(var.virtual_machines) :
+      vm.disable_password_authentication
+      ? (vm.ssh_public_key != null && trimspace(vm.ssh_public_key) != "")
+      : (vm.admin_password != null && vm.admin_password != "")
+    ])
+    error_message = "Linux VMs must use an SSH public key, or explicitly provide a password when password authentication is enabled."
+  }
 }
